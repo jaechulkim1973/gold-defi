@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AuFi Protocol - 금 상품권 DeFi 플랫폼</title>
+<meta name="description" content="금 상품권 기반 탈중앙 금융 프로토콜. 스테이킹, 스왑, 유동성 풀, 렌딩.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <a class="logo"><span class="logo-gem">◆</span> AuFi <span class="logo-tag">Protocol</span></a>
+  <nav class="gnb">
+    <a class="gnb-item active" data-p="dash">대시보드</a>
+    <a class="gnb-item" data-p="stake">스테이킹</a>
+    <a class="gnb-item" data-p="pool">유동성 풀</a>
+    <a class="gnb-item" data-p="swap">스왑</a>
+    <a class="gnb-item" data-p="lend">렌딩</a>
+    <a class="gnb-item" data-p="farm">이자 농사</a>
+    <a class="gnb-item" data-p="gov">거버넌스</a>
+  </nav>
+  <div class="hdr-r">
+    <a href="https://gold-safe.vercel.app" target="_blank" class="gs-link">🪙 GoldSafe</a>
+    <div class="net-badge"><span class="net-dot"></span>Polygon</div>
+    <button class="btn-wallet" id="btnWallet" onclick="connectWallet()">🦊 지갑 연결</button>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav" id="mobNav">
+  <a class="mob-item active" data-p="dash">📊</a>
+  <a class="mob-item" data-p="stake">🔒</a>
+  <a class="mob-item" data-p="pool">💧</a>
+  <a class="mob-item" data-p="swap">🔄</a>
+  <a class="mob-item" data-p="lend">🏦</a>
+  <a class="mob-item" data-p="farm">🌾</a>
+  <a class="mob-item" data-p="gov">🏛️</a>
+</div>
+
+<main class="main">
+<div class="toast-c" id="toastC"></div>
+
+<!-- ===== DASHBOARD ===== -->
+<section class="page active" id="p-dash">
+  <div class="hero-banner">
+    <div class="hero-particles" id="particles"></div>
+    <div class="hero-content">
+      <h1>Gold Voucher <span class="glow">DeFi</span></h1>
+      <p>실물 금 상품권을 블록체인 위에서 운용하세요.<br>스테이킹 · 유동성 공급 · 렌딩 · 이자 농사</p>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-v" id="tvl">$0</div><div class="hs-l">TVL</div></div>
+        <div class="hs"><div class="hs-v" id="totalUsers">0</div><div class="hs-l">참여자</div></div>
+        <div class="hs"><div class="hs-v" id="avgApy">0%</div><div class="hs-l">평균 APY</div></div>
+        <div class="hs"><div class="hs-v" id="txCount">0</div><div class="hs-l">총 트랜잭션</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GoldSafe Link Banner -->
+  <a href="https://gold-safe.vercel.app" target="_blank" class="gs-banner glass">
+    <div class="gsb-left"><div class="gsb-logo">Au</div><div><div class="gsb-title">GoldSafe 금 실물 보관 플랫폼</div><div class="gsb-desc">금상품권 매입 → AU 토큰 전환 → DeFi 운용 | 실물 금 보관 · 블록체인 QR 발행</div></div></div>
+    <div class="gsb-right"><span class="gsb-arrow">→</span><span class="gsb-sub">상품권 매입하기</span></div>
+  </a>
+
+  <!-- Portfolio -->
+  <div class="sec-title"><h2>📊 내 포트폴리오</h2></div>
+  <div class="port-grid">
+    <div class="port-card glass">
+      <div class="pc-icon gold-bg">🪙</div>
+      <div class="pc-info"><div class="pc-label">AU 토큰</div><div class="pc-val" id="myAu">0.00 AU</div><div class="pc-sub" id="myAuVal">≈ ₩0</div></div>
+    </div>
+    <div class="port-card glass">
+      <div class="pc-icon green-bg">💎</div>
+      <div class="pc-info"><div class="pc-label">스테이킹 중</div><div class="pc-val" id="myStaked">0.00 AU</div><div class="pc-sub" id="myStakedApy">APY 0%</div></div>
+    </div>
+    <div class="port-card glass">
+      <div class="pc-icon blue-bg">💧</div>
+      <div class="pc-info"><div class="pc-label">LP 토큰</div><div class="pc-val" id="myLp">0.00 LP</div><div class="pc-sub" id="myLpVal">≈ ₩0</div></div>
+    </div>
+    <div class="port-card glass">
+      <div class="pc-icon purple-bg">🎁</div>
+      <div class="pc-info"><div class="pc-label">수확 가능 보상</div><div class="pc-val" id="myRewards">0.00 AUFI</div><div class="pc-sub"><button class="btn-sm btn-gold" onclick="harvestAll()">전체 수확</button></div></div>
+    </div>
+  </div>
+
+  <!-- Token Prices -->
+  <div class="sec-title"><h2>📈 토큰 시세</h2></div>
+  <div class="price-ticker glass">
+    <div class="tk"><span class="tk-name">🪙 AU/KRW</span><span class="tk-price" id="auKrw">₩95,200</span><span class="tk-change up">+2.4%</span></div>
+    <div class="tk"><span class="tk-name">💎 AUFI/KRW</span><span class="tk-price" id="aufiKrw">₩1,250</span><span class="tk-change up">+5.1%</span></div>
+    <div class="tk"><span class="tk-name">🔷 MATIC/KRW</span><span class="tk-price">₩820</span><span class="tk-change down">-0.8%</span></div>
+    <div class="tk"><span class="tk-name">💵 USDT/KRW</span><span class="tk-price">₩1,380</span><span class="tk-change">0.0%</span></div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="sec-title"><h2>⚡ 최근 프로토콜 활동</h2></div>
+  <div class="card glass">
+    <table class="tbl"><thead><tr><th>시간</th><th>유형</th><th>금액</th><th>주소</th><th>TX</th></tr></thead>
+    <tbody id="recentTx"></tbody></table>
+  </div>
+</section>
+
+<!-- ===== STAKING ===== -->
+<section class="page" id="p-stake">
+  <div class="sec-title"><h2>🔒 AU 스테이킹</h2><p>금 상품권(AU) 토큰을 스테이킹하고 AUFI 거버넌스 토큰으로 보상받으세요.</p></div>
+
+  <div class="stake-pools">
+    <div class="pool-card glass" id="pool30">
+      <div class="pool-badge">🥉 브론즈</div>
+      <h3>30일 스테이킹</h3>
+      <div class="pool-apy">APY <span>8.5%</span></div>
+      <div class="pool-info"><div class="pi"><span>최소 예치</span><span>10 AU</span></div><div class="pi"><span>TVL</span><span id="tvl30">0 AU</span></div><div class="pi"><span>참여자</span><span id="usr30">0명</span></div><div class="pi"><span>락업 기간</span><span>30일</span></div></div>
+      <div class="pool-input"><input type="number" class="fc" id="stake30amt" placeholder="AU 수량 입력"><button class="btn btn-gold" onclick="doStake(30,8.5)">스테이킹</button></div>
+    </div>
+    <div class="pool-card glass featured" id="pool90">
+      <div class="pool-badge hot">🔥 인기</div>
+      <h3>90일 스테이킹</h3>
+      <div class="pool-apy">APY <span>18.0%</span></div>
+      <div class="pool-info"><div class="pi"><span>최소 예치</span><span>10 AU</span></div><div class="pi"><span>TVL</span><span id="tvl90">0 AU</span></div><div class="pi"><span>참여자</span><span id="usr90">0명</span></div><div class="pi"><span>락업 기간</span><span>90일</span></div></div>
+      <div class="pool-input"><input type="number" class="fc" id="stake90amt" placeholder="AU 수량 입력"><button class="btn btn-gold" onclick="doStake(90,18)">스테이킹</button></div>
+    </div>
+    <div class="pool-card glass" id="pool180">
+      <div class="pool-badge">💎 플래티넘</div>
+      <h3>180일 스테이킹</h3>
+      <div class="pool-apy">APY <span>32.0%</span></div>
+      <div class="pool-info"><div class="pi"><span>최소 예치</span><span>50 AU</span></div><div class="pi"><span>TVL</span><span id="tvl180">0 AU</span></div><div class="pi"><span>참여자</span><span id="usr180">0명</span></div><div class="pi"><span>락업 기간</span><span>180일</span></div></div>
+      <div class="pool-input"><input type="number" class="fc" id="stake180amt" placeholder="AU 수량 입력"><button class="btn btn-gold" onclick="doStake(180,32)">스테이킹</button></div>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:2rem"><h2>📋 내 스테이킹 현황</h2></div>
+  <div class="card glass"><table class="tbl"><thead><tr><th>풀</th><th>수량</th><th>APY</th><th>예치일</th><th>해제일</th><th>보상</th><th>상태</th></tr></thead><tbody id="myStakes"></tbody></table></div>
+</section>
+
+<!-- ===== LIQUIDITY POOLS ===== -->
+<section class="page" id="p-pool">
+  <div class="sec-title"><h2>💧 유동성 풀</h2><p>AU 토큰 페어에 유동성을 공급하고 거래 수수료를 수익으로 받으세요.</p></div>
+
+  <div class="lp-grid">
+    <div class="lp-card glass">
+      <div class="lp-pair"><span class="lp-icon">🪙</span><span class="lp-icon">💵</span></div>
+      <h3>AU / USDT</h3>
+      <div class="lp-stats"><div class="ls"><span>APR</span><span class="gold">24.5%</span></div><div class="ls"><span>TVL</span><span id="lpTvl1">$0</span></div><div class="ls"><span>24h 수수료</span><span>$0</span></div><div class="ls"><span>내 지분</span><span id="myShare1">0%</span></div></div>
+      <div class="lp-inputs">
+        <div class="fg"><label>AU 수량</label><input type="number" class="fc" id="lp1au" placeholder="0.00" oninput="calcLp(1)"></div>
+        <div class="fg"><label>USDT 수량</label><input type="number" class="fc" id="lp1usdt" placeholder="0.00" readonly></div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="addLiquidity(1)">유동성 공급</button>
+    </div>
+
+    <div class="lp-card glass">
+      <div class="lp-pair"><span class="lp-icon">🪙</span><span class="lp-icon">🔷</span></div>
+      <h3>AU / MATIC</h3>
+      <div class="lp-stats"><div class="ls"><span>APR</span><span class="gold">31.2%</span></div><div class="ls"><span>TVL</span><span id="lpTvl2">$0</span></div><div class="ls"><span>24h 수수료</span><span>$0</span></div><div class="ls"><span>내 지분</span><span id="myShare2">0%</span></div></div>
+      <div class="lp-inputs">
+        <div class="fg"><label>AU 수량</label><input type="number" class="fc" id="lp2au" placeholder="0.00" oninput="calcLp(2)"></div>
+        <div class="fg"><label>MATIC 수량</label><input type="number" class="fc" id="lp2matic" placeholder="0.00" readonly></div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="addLiquidity(2)">유동성 공급</button>
+    </div>
+
+    <div class="lp-card glass">
+      <div class="lp-pair"><span class="lp-icon">💎</span><span class="lp-icon">💵</span></div>
+      <h3>AUFI / USDT</h3>
+      <div class="lp-stats"><div class="ls"><span>APR</span><span class="gold">45.8%</span></div><div class="ls"><span>TVL</span><span id="lpTvl3">$0</span></div><div class="ls"><span>24h 수수료</span><span>$0</span></div><div class="ls"><span>내 지분</span><span id="myShare3">0%</span></div></div>
+      <div class="lp-inputs">
+        <div class="fg"><label>AUFI 수량</label><input type="number" class="fc" id="lp3aufi" placeholder="0.00" oninput="calcLp(3)"></div>
+        <div class="fg"><label>USDT 수량</label><input type="number" class="fc" id="lp3usdt" placeholder="0.00" readonly></div>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="addLiquidity(3)">유동성 공급</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SWAP ===== -->
+<section class="page" id="p-swap">
+  <div class="sec-title"><h2>🔄 토큰 스왑</h2><p>AU, AUFI, USDT, MATIC 토큰을 즉시 교환하세요.</p></div>
+
+  <div class="swap-box glass">
+    <div class="swap-header"><h3>스왑</h3><button class="btn-icon" onclick="openSwapSettings()">⚙️</button></div>
+    <div class="swap-field">
+      <div class="sf-top"><span>보내기</span><span>잔액: <span id="swapBal1">0.00</span></span></div>
+      <div class="sf-row"><input type="number" class="swap-input" id="swapIn" placeholder="0.0" oninput="calcSwap()"><select class="swap-select" id="swapFrom" onchange="calcSwap()"><option value="AU">🪙 AU</option><option value="AUFI">💎 AUFI</option><option value="USDT">💵 USDT</option><option value="MATIC">🔷 MATIC</option></select></div>
+    </div>
+    <div class="swap-arrow" onclick="flipSwap()"><span>⇅</span></div>
+    <div class="swap-field">
+      <div class="sf-top"><span>받기</span><span>잔액: <span id="swapBal2">0.00</span></span></div>
+      <div class="sf-row"><input type="number" class="swap-input" id="swapOut" placeholder="0.0" readonly><select class="swap-select" id="swapTo" onchange="calcSwap()"><option value="USDT">💵 USDT</option><option value="AU">🪙 AU</option><option value="AUFI">💎 AUFI</option><option value="MATIC">🔷 MATIC</option></select></div>
+    </div>
+    <div class="swap-detail" id="swapDetail"></div>
+    <button class="btn btn-gold btn-full btn-lg" onclick="doSwap()">스왑 실행</button>
+  </div>
+</section>
+
+<!-- ===== LENDING ===== -->
+<section class="page" id="p-lend">
+  <div class="sec-title"><h2>🏦 렌딩 (대출/예치)</h2><p>AU 토큰을 담보로 USDT를 대출하거나, USDT를 예치하여 이자를 받으세요.</p></div>
+
+  <div class="lend-grid">
+    <div class="card glass">
+      <h3>💰 USDT 예치 (공급)</h3>
+      <div class="lend-apy"><span>공급 APY</span><span class="gold" id="supplyApy">12.5%</span></div>
+      <div class="lend-info"><div class="pi"><span>총 공급량</span><span id="totalSupply">0 USDT</span></div><div class="pi"><span>이용률</span><span id="utilRate">0%</span></div></div>
+      <div class="fg"><label>예치 수량 (USDT)</label><input type="number" class="fc" id="supplyAmt" placeholder="USDT 수량"></div>
+      <button class="btn btn-gold btn-full" onclick="doSupply()">예치하기</button>
+    </div>
+    <div class="card glass">
+      <h3>🏦 AU 담보 대출</h3>
+      <div class="lend-apy"><span>대출 APR</span><span style="color:var(--red)" id="borrowApr">8.2%</span></div>
+      <div class="lend-info"><div class="pi"><span>담보 비율 (LTV)</span><span>65%</span></div><div class="pi"><span>청산 기준</span><span>80%</span></div></div>
+      <div class="fg"><label>담보 (AU)</label><input type="number" class="fc" id="collateralAmt" placeholder="AU 수량" oninput="calcBorrow()"></div>
+      <div class="fg"><label>대출 가능 (USDT)</label><input type="number" class="fc" id="borrowMax" readonly></div>
+      <div class="fg"><label>대출 금액 (USDT)</label><input type="number" class="fc" id="borrowAmt" placeholder="대출 수량"></div>
+      <button class="btn btn-gold btn-full" onclick="doBorrow()">대출 실행</button>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:2rem"><h2>📋 내 대출 현황</h2></div>
+  <div class="card glass"><table class="tbl"><thead><tr><th>유형</th><th>수량</th><th>담보</th><th>건전성</th><th>이자</th><th>액션</th></tr></thead><tbody id="myLoans"></tbody></table></div>
+</section>
+
+<!-- ===== YIELD FARMING ===== -->
+<section class="page" id="p-farm">
+  <div class="sec-title"><h2>🌾 이자 농사</h2><p>LP 토큰을 예치하여 추가 AUFI 보상을 획득하세요.</p></div>
+
+  <div class="farm-grid">
+    <div class="farm-card glass">
+      <div class="farm-pair">🪙💵</div>
+      <h3>AU-USDT Farm</h3>
+      <div class="farm-apy">APR <span>68%</span></div>
+      <div class="pi"><span>AUFI 보상/일</span><span>125 AUFI</span></div>
+      <div class="pi"><span>내 예치</span><span id="farm1dep">0 LP</span></div>
+      <div class="pi"><span>수확 가능</span><span class="gold" id="farm1rw">0 AUFI</span></div>
+      <div class="farm-btns"><button class="btn btn-gold" onclick="farmDeposit(1)">예치</button><button class="btn btn-outline" onclick="farmHarvest(1)">수확</button></div>
+    </div>
+    <div class="farm-card glass">
+      <div class="farm-pair">🪙🔷</div>
+      <h3>AU-MATIC Farm</h3>
+      <div class="farm-apy">APR <span>85%</span></div>
+      <div class="pi"><span>AUFI 보상/일</span><span>200 AUFI</span></div>
+      <div class="pi"><span>내 예치</span><span id="farm2dep">0 LP</span></div>
+      <div class="pi"><span>수확 가능</span><span class="gold" id="farm2rw">0 AUFI</span></div>
+      <div class="farm-btns"><button class="btn btn-gold" onclick="farmDeposit(2)">예치</button><button class="btn btn-outline" onclick="farmHarvest(2)">수확</button></div>
+    </div>
+    <div class="farm-card glass">
+      <div class="farm-pair">💎💵</div>
+      <h3>AUFI-USDT Farm</h3>
+      <div class="farm-apy">APR <span>120%</span></div>
+      <div class="pi"><span>AUFI 보상/일</span><span>350 AUFI</span></div>
+      <div class="pi"><span>내 예치</span><span id="farm3dep">0 LP</span></div>
+      <div class="pi"><span>수확 가능</span><span class="gold" id="farm3rw">0 AUFI</span></div>
+      <div class="farm-btns"><button class="btn btn-gold" onclick="farmDeposit(3)">예치</button><button class="btn btn-outline" onclick="farmHarvest(3)">수확</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GOVERNANCE ===== -->
+<section class="page" id="p-gov">
+  <div class="sec-title"><h2>🏛️ 거버넌스</h2><p>AUFI 토큰으로 프로토콜 주요 안건에 투표하세요.</p></div>
+
+  <div class="gov-stats glass">
+    <div class="gs"><div class="gs-v" id="govTotal">0 AUFI</div><div class="gs-l">총 투표권</div></div>
+    <div class="gs"><div class="gs-v" id="govActive">2</div><div class="gs-l">진행 중 안건</div></div>
+    <div class="gs"><div class="gs-v" id="govQuorum">51%</div><div class="gs-l">정족수</div></div>
+  </div>
+
+  <div class="gov-list">
+    <div class="gov-card glass">
+      <div class="gov-status active">🟢 투표 진행중</div>
+      <h3>AIP-007: AU 스테이킹 보상률 조정</h3>
+      <p>90일 스테이킹 풀의 APY를 18%에서 22%로 상향 조정 제안</p>
+      <div class="gov-bar"><div class="gb-for" style="width:72%"></div></div>
+      <div class="gov-votes"><span>👍 찬성 72%</span><span>👎 반대 28%</span></div>
+      <div class="gov-meta"><span>마감: 2026.05.15</span><span>참여: 1,247명</span></div>
+      <div class="gov-btns"><button class="btn btn-gold" onclick="vote(7,'for')">👍 찬성</button><button class="btn btn-outline" onclick="vote(7,'against')">👎 반대</button></div>
+    </div>
+    <div class="gov-card glass">
+      <div class="gov-status active">🟢 투표 진행중</div>
+      <h3>AIP-008: 신규 AU/ETH 유동성 풀 추가</h3>
+      <p>이더리움 브릿지를 통한 AU/ETH 페어 유동성 풀 신설 제안</p>
+      <div class="gov-bar"><div class="gb-for" style="width:85%"></div></div>
+      <div class="gov-votes"><span>👍 찬성 85%</span><span>👎 반대 15%</span></div>
+      <div class="gov-meta"><span>마감: 2026.05.20</span><span>참여: 892명</span></div>
+      <div class="gov-btns"><button class="btn btn-gold" onclick="vote(8,'for')">👍 찬성</button><button class="btn btn-outline" onclick="vote(8,'against')">👎 반대</button></div>
+    </div>
+    <div class="gov-card glass">
+      <div class="gov-status ended">⚪ 완료</div>
+      <h3>AIP-006: 렌딩 LTV 비율 변경</h3>
+      <p>AU 담보 LTV를 60%에서 65%로 조정 - <strong style="color:var(--green)">가결</strong></p>
+      <div class="gov-bar"><div class="gb-for" style="width:91%"></div></div>
+      <div class="gov-votes"><span>👍 찬성 91%</span><span>👎 반대 9%</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- TX Modal -->
+<div class="modal-ov" id="mTx"><div class="modal glass">
+  <div class="modal-hd"><h3 id="mTxTitle">트랜잭션 처리중</h3><button class="modal-x" onclick="closeTxModal()">×</button></div>
+  <div id="mTxBody" style="text-align:center;padding:1rem">
+    <div class="spinner"></div>
+    <p style="margin-top:1rem;color:var(--text2)">블록체인 컨펌 대기중...</p>
+  </div>
+</div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
